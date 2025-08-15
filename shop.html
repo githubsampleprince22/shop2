@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Isiah Online Shop</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #7f817b;
+  }
+
+  /* Seller Info Bar */
+  .seller-info {
+    background:#333;
+    color:white;
+    padding:10px;
+    text-align:center;
+    font-size:14px;
+  }
+
+  h1 {
+    text-align: center;
+    padding: 15px;
+    margin: 0;
+  }
+
+  .search-container {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .search-container input {
+    padding: 8px;
+    width: 250px;
+    border-radius: 5px;
+    border: none;
+  }
+
+  .products, .cart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .product, .cart-item {
+    background: rgb(64, 66, 70);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    width: 200px;
+    text-align: center;
+    color: white;
+  }
+
+  .product button, .cart-item button {
+    margin-top: 10px;
+    padding: 5px 10px;
+    border: none;
+    background: #2dd4d4;
+    color: rgb(129, 165, 140);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .cart-item button {
+    background: #dc3545;
+    color: white;
+  }
+
+  .cart-container {
+    margin-top: 40px;
+    text-align: center;
+  }
+
+  .total {
+    font-size: 20px;
+    margin-top: 20px;
+    color: #fff;
+  }
+
+  .checkout-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background-color: #ff9900;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .qty-input {
+    width: 50px;
+    text-align: center;
+    margin-top: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="seller-info">
+  Seller: <strong>Prince Isiah R. Billones</strong> | 📱 09617216184 | 📧 iamprinceisiah@gmail.com
+</div>
+
+<h1>🌟 Isiah Online Shop</h1>
+
+<!-- Search bar -->
+<div class="search-container">
+  <input type="text" id="search" placeholder="🔍 Search products..." onkeyup="searchProducts()">
+</div>
+
+<div class="products" id="products">
+  <div class="product" data-name="NBA LIVE 2005">
+    <img src="NBALIVE2005.jpg" alt="NBA LIVE 2005" width="150" height="150" />
+    <h3>NBA LIVE 2005</h3>
+    <p>₱350</p>
+    <input type="number" class="qty-input" value="1" min="1">
+    <button onclick="addProductToCart(this)">Add to Cart</button>
+  </div>
+  <div class="product" data-name="NBA LIVE 2006">
+    <img src="2006.jpg" alt="NBA LIVE 2006" width="150" height="150" />
+    <h3>NBA LIVE 2006</h3>
+    <p>₱350</p>
+    <input type="number" class="qty-input" value="1" min="1">
+    <button onclick="addProductToCart(this)">Add to Cart</button>
+  </div>
+  <div class="product" data-name="X-MEN">
+    <img src="xman.jpg" alt="X-MEN LEGENDS II" width="150" height="150" />
+    <h3>X-MEN</h3>
+    <p>₱300</p>
+    <input type="number" class="qty-input" value="1" min="1">
+    <button onclick="addProductToCart(this)">Add to Cart</button>
+  </div>
+</div>
+
+<div class="cart-container">
+  <h2>🛒 Iyong Cart</h2>
+  <div class="cart" id="cart"></div>
+  <div class="total" id="total">Total: ₱0</div>
+  <button class="checkout-btn" onclick="checkout()">✔️ Checkout</button>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function addProductToCart(btn) {
+  const product = btn.parentElement;
+  const name = product.querySelector("h3").innerText;
+  const price = parseInt(product.querySelector("p").innerText.replace("₱", ""));
+  const qty = parseInt(product.querySelector(".qty-input").value);
+  if (qty > 0) {
+    cart.push({ name, price, qty });
+    updateCart();
+  }
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCart();
+}
+
+function updateCart() {
+  const cartContainer = document.getElementById('cart');
+  const totalContainer = document.getElementById('total');
+  cartContainer.innerHTML = '';
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price * item.qty;
+    cartContainer.innerHTML += `
+      <div class="cart-item">
+        <h4>${item.name}</h4>
+        <p>₱${item.price} x ${item.qty}</p>
+        <button onclick="removeFromCart(${index})">Tanggalin</button>
+      </div>
+    `;
+  });
+
+  totalContainer.innerText = `Total: ₱${total}`;
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    alert("Walang laman ang cart mo.");
+    return;
+  }
+
+  const name = prompt("Ilagay ang iyong pangalan:");
+  if (!name) return;
+
+  const method = prompt("Pumili ng paraan ng pagkuha:\n1. Pickup\n2. Meet-up\n3. Delivery");
+  if (!method) return;
+
+  let address = "";
+  if (method.toLowerCase() === "delivery" || method === "3") {
+    address = prompt("Ilagay ang iyong address para sa delivery:");
+    if (!address) return;
+  }
+
+  const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const itemList = cart.map(item => `- ${item.name} (₱${item.price} x ${item.qty})`).join('\n');
+
+  let summary = `✅ Order Summary:\n\nPangalan: ${name}\n`;
+  summary += `Paraan ng Pagkuha: ${method}\n`;
+  if (address) summary += `Address: ${address}\n`;
+  summary += `\nMga Item:\n${itemList}\n\nKabuuang Halaga: ₱${total}`;
+
+  alert(summary);
+
+  // Send Telegram notification
+  const telegramBotToken = "YOUR_BOT_TOKEN";
+  const chatId = "YOUR_CHAT_ID";
+  const telegramURL = `https://api.telegram.org/bot${telegramBotToken}/sendMessage`;
+  
+  fetch(telegramURL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text: summary })
+  });
+
+  cart = [];
+  localStorage.removeItem("cart");
+  updateCart();
+}
+
+function searchProducts() {
+  const searchValue = document.getElementById("search").value.toLowerCase();
+  const products = document.querySelectorAll(".product");
+  products.forEach(product => {
+    const name = product.getAttribute("data-name").toLowerCase();
+    product.style.display = name.includes(searchValue) ? "block" : "none";
+  });
+}
+
+window.onload = updateCart;
+</script>
+
+</body>
+</html>
